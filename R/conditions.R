@@ -1,38 +1,40 @@
-error_unnamed_enum <- function() {
-  msg <- "Enum values must be named when provided as a list"
-  classes <- c("unnamed_enum_error", "enum_error", "error", "condition")
-  structure(list(message = msg, call = NULL), class = classes)
-}
-
-error_duplicated_enum <- function(values) {
-  bad <- unique(values[duplicated(values)])
-  msg <- paste(
-    "Enum values must be unique. The following values are duplicated:",
-    toString(bad)
-  )
-  classes <- c("duplicated_enum_error", "enum_error", "error", "condition")
-  structure(list(message = msg, call = NULL), class = classes)
-}
-
-error_get_enum <- function(value, name) {
-  enum_name <- if (is.null(name)) {
-    "enum"
-  } else {
-    sprintf("Enum{%s}", name)
+# Collection of error functions for enum conditions
+err <- local({
+  enum_error <- function(msg, class = NULL) {
+    errorCondition(
+      msg,
+      class = c(sprintf("enum::%s_error", class), "enum::error")
+    )
   }
 
-  msg <- sprintf("'%s' is not a valid %s value", value, enum_name)
+  unnamed_enum <- function() {
+    msg <- "Enum values must be named when provided as a list"
+    enum_error(msg, "unnamed")
+  }
 
-  classes <- c(
-    if (!is.null(name)) paste0("enum_error:", name),
-    "enum_error",
-    "error",
-    "condition"
-  )
+  duplicated_enum <- function(values) {
+    bad <- unique(values[duplicated(values)])
+    msg <- sprintf(
+      "Enum values must be unique. The following values are duplicated:%s",
+      paste0(bad, collapse = ", ")
+    )
+    enum_error(msg, "duplicated")
+  }
 
-  structure(list(message = msg, call = NULL), class = classes)
-}
+  get_enum <- function(value, name) {
+    enum_name <- if (is.null(name)) {
+      "enum"
+    } else {
+      sprintf("Enum{%s}", name)
+    }
 
-enum_error_set <- function(value) {
+    msg <- sprintf("'%s' is not a valid %s value", value, enum_name)
+    enum_error(
+      msg,
+      if (!is.null(name)) sprintf("Enum{%s}", name) else NULL
+    )
+  }
 
-}
+  enum_set <- function(value) {}
+  environment()
+})

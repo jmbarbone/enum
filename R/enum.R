@@ -83,17 +83,23 @@ enum <- function(values, ...) {
   values <- c(if (!missing(values)) values, ...)
   nms <- names(values)
   if (is.list(values) && is.null(nms)) {
-    stop(error_unnamed_enum())
+    stop(err$unnamed_enum())
   }
 
-  nms <- names(values) %||% as.character(values)
+  # TODO don't force names?
+  nms <- names(values)
+  null <- is.null(nms)
+  if (null) {
+    nms <- as.character(values)
+  }
   names(values) <- nms
 
   if (anyDuplicated(nms)) {
-    stop(error_duplicated_enum(nms))
+    stop(err$duplicated_enum(nms))
   }
 
   local({
+    # browser()
     .enums <- list2env(as.list(values))
     .. <- list2env(
       list(
@@ -102,12 +108,42 @@ enum <- function(values, ...) {
         names = nms,
         type = typeof(values),
         name = NULL,
+        null = null,
         enums = new.env()
       )
     )
 
     new_enum(.., .enums)
   })
+}
+
+#' Enum verification
+#'
+#' @param arg The argument to match with the enum
+#' @return The matched enum value
+#'
+#' @examples
+#' foo <- function(x = enum(1:3)) match_enum(x)
+#' foo(1)
+#' try(foo(0)) # errors
+#'
+#' @export
+match_enum <- function(arg) {
+  expr <- as.expression(substitute(arg))
+  force(arg)
+  parent <- sys.parent()
+  enum_arg <- eval(
+    formals(sys.function(parent))[[as.character(expr)]],
+    envir = parent
+  )
+  if (!inherits(enum_arg, "enum")) {
+    # FIXME use err
+    stop(errorCondition(
+      sprintf("Argument `%s` is not an enum", as.character(expr)),
+      class = "enum::enum_class"
+    ))
+  }
+  enum_arg(arg)
 }
 
 new_enum <- function(.., .enums) {
@@ -130,8 +166,20 @@ new_enum <- function(.., .enums) {
 get_enum <- function(.., .enums, values) {
   # mget() doesn't throw any particular error
   get_enum_ <- function(v) {
-    get0(v, .enums, inherits = FALSE) %||% stop(error_get_enum(v, ..$name))
+    if (is.null(v)) {
+      stop("ADD NULL ERROR")
+    }
+
+    get0(as.character(v), .enums, inherits = FALSE) %||%
+      stop(err$get_enum(v, ..$name))
   }
 
-  as.vector(lapply(as.character(values), get_enum_), mode = ..$type)
+  if (is.null(values)) {
+    stop("ADD NULL ERROR")
+  }
+
+  `names<-`(
+    as.vector(lapply(values, get_enum_), mode = ..$type),
+    if (!..$null) ..$nms
+  )
 }
