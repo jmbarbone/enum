@@ -83,7 +83,7 @@ format.enum <- function(x, ...) {
     if (is.null(x$name)) {
       ""
     } else {
-      sprintf("{%s}", x$name)
+      sprintf("<%s>", x$name)
     },
     vec
   )
