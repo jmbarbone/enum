@@ -3,7 +3,8 @@ err <- local({
   enum_error <- function(msg, class = NULL) {
     errorCondition(
       msg,
-      class = c(sprintf("enum::%s_error", class), "enum::error")
+      class = c(sprintf("enum::%s_error", class), "enum::error"),
+      package = "enum"
     )
   }
 
