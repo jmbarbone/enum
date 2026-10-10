@@ -18,5 +18,10 @@ The assigned value
 Walrus operator
 }
 \examples{
-Letters := Enum(letters)
+something <- function(name, value) {
+  structure(list(value), class = name, calls = sys.calls())
+}
+Thing := something(1)
+class(Thing)
+attr(Thing, "calls")
 }
