@@ -17,15 +17,53 @@ test_that("enum() works", {
   expect_identical(Codes$type, "integer")
 })
 
+test_that("matching works as expected", {
+  e <- enum(1:3)
+  foo <- function(x = e) e(x)
+  expect_identical(foo(), 1:3)
+  expect_identical(foo(2), 2L)
+  expect_identical(foo(3:1), 3:1)
+  expect_error(foo("a"), class = "enum::error")
+
+  foo <- function(x = e) {
+    if (missing(x)) {
+      x <- e()[[1L]]
+    } else {
+      x <- e(x)
+      if (length(x) > 1) {
+        warning("correct warning")
+      }
+    }
+    x[1L]
+  }
+
+  expect_no_warning(
+    expect_identical(foo(), 1L)
+  )
+
+  expect_no_warning(
+    expect_identical(foo(2), 2L)
+  )
+
+  expect_no_warning(
+    expect_identical(foo(), foo(1))
+  )
+
+  expect_warning(
+    expect_identical(foo(1:3), 1L),
+    "correct warning"
+  )
+})
+
 test_that("enum() errors", {
   expect_error(
     enum(list(1), 2),
-    class = "unnamed_enum_error",
+    class = "enum::unnamed_error",
   )
 
   expect_error(
     enum(1, 2, 2),
-    class = "duplicated_enum_error",
+    class = "enum::duplicated_error",
   )
 
   expect_no_error(
@@ -34,17 +72,17 @@ test_that("enum() errors", {
 
   expect_error(
     enum(a = 1, a = 2),
-    class = "duplicated_enum_error",
+    class = "enum::duplicated_error",
   )
 
   expect_error(
     enum(letters)("!"),
-    class = "enum_error"
+    class = "enum::error"
   )
 
   expect_error(
     Enum("Shapes", "Circle")("Square"),
-    class = "enum_error:Shapes",
+    class = "enum::Enum{Shapes}_error",
   )
 })
 
