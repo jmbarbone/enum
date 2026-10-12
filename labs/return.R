@@ -14,7 +14,7 @@ assignInNamespace(
     }
 
     get_enum_ <- function(v) {
-      get0(v, .enums, inherits = FALSE) %||% stop(error_get_enum(v, ..$name))
+      get0(v, .enums, inherits = FALSE) %||% stop(err$get_enum(v, ..$name))
     }
 
     res <- lapply(as.character(values), get_enum_)
