@@ -91,7 +91,8 @@ You can specify mixed typing as long as they conform to basic `c(...)` handling 
 
 ```{r}
 #| label: mixed types
-FormatOpts := Enum(
+FormatOpts <- Enum(
+  "FormatOpts",
   hook = function(x) trimws(x),
   digits = 4L,
   justify = "right"
@@ -106,7 +107,8 @@ FormatOpts(FormatOpts)
 #| label: mixed types 2
 
 # c() will combine to a common type
-ValueOptsVec := Enum(
+ValueOptsVec <- Enum(
+  "ValueOptsVec",
   numeric = 1.0,
   integer = 1L,
   character = "one",
@@ -116,7 +118,8 @@ ValueOptsVec := Enum(
 ValueOptsVec(ValueOptsVec)
 
 # specify as list() to preserve types
-ValueOptionsList := Enum(
+ValueOptionsList <- Enum(
+  "ValueOptionsList",
   numeric = list(1.0),
   integer = list(1L),
   character = list("one"),
@@ -132,7 +135,8 @@ Fore more specific error handling, you can name your `enum` class with the `Enum
 
 ```{r}
 #| label: named enums
-Colors := Enum(
+Colors <- Enum(
+  "Colors",
   Cyan = "#00FFFF",
   Magenta = "#FF00FF",
   Yellow = "#FFFF00"
@@ -142,8 +146,23 @@ Colors("Magenta")
 try(Colors("Blue"))
 tryCatch(
   Colors("Red"),
-  `enum_error:Colors` = function(e) {
+  `enum::error` = function(e) {
     message("Caught an enum_error: <", conditionMessage(e), ">")
   }
 )
+```
+
+
+## On-the-fly validation
+
+Enhanced version of `base::match.arg()` with an `enum` instead.
+
+```{r}
+#| label: arg matching
+t_shirt <- function(size = enum("s", "m", "l")) {
+  match_enum(size)
+}
+
+t_shirt("s")
+try(t_shirt("a"))
 ```

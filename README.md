@@ -101,7 +101,8 @@ try(Shapes(FunShapes))
 they conform to basic `c(...)` handling properties.
 
 ``` r
-FormatOpts := Enum(
+FormatOpts <- Enum(
+  "FormatOpts",
   hook = function(x) trimws(x),
   digits = 4L,
   justify = "right"
@@ -116,7 +117,7 @@ FormatOpts(FormatOpts)
 #> [[1]]
 #> function (x) 
 #> trimws(x)
-#> <environment: 0x63356eae7a98>
+#> <environment: 0x5fbaac654280>
 #> 
 #> [[2]]
 #> [1] 4
@@ -127,7 +128,8 @@ FormatOpts(FormatOpts)
 
 ``` r
 # c() will combine to a common type
-ValueOptsVec := Enum(
+ValueOptsVec <- Enum(
+  "ValueOptsVec",
   numeric = 1.0,
   integer = 1L,
   character = "one",
@@ -138,7 +140,8 @@ ValueOptsVec(ValueOptsVec)
 #> [1] "1"    "1"    "one"  "TRUE"
 
 # specify as list() to preserve types
-ValueOptionsList := Enum(
+ValueOptionsList <- Enum(
+  "ValueOptionsList",
   numeric = list(1.0),
   integer = list(1L),
   character = list("one"),
@@ -165,7 +168,8 @@ Fore more specific error handling, you can name your `enum` class with
 the `Enum()` variant:
 
 ``` r
-Colors := Enum(
+Colors <- Enum(
+  "Colors",
   Cyan = "#00FFFF",
   Magenta = "#FF00FF",
   Yellow = "#FFFF00"
@@ -177,9 +181,24 @@ try(Colors("Blue"))
 #> Error : 'Blue' is not a valid Enum{Colors} value
 tryCatch(
   Colors("Red"),
-  `enum_error:Colors` = function(e) {
+  `enum::error` = function(e) {
     message("Caught an enum_error: <", conditionMessage(e), ">")
   }
 )
 #> Caught an enum_error: <'Red' is not a valid Enum{Colors} value>
+```
+
+## On-the-fly validation
+
+Enhanced version of `base::match.arg()` with an `enum` instead.
+
+``` r
+t_shirt <- function(size = enum("s", "m", "l")) {
+  match_enum(size)
+}
+
+t_shirt("s")
+#> [1] "s"
+try(t_shirt("a"))
+#> Error : 'a' is not a valid enum value
 ```
