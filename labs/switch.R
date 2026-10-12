@@ -1,5 +1,7 @@
 library(enum)
 
+`:=` <- getFromNamespace(":=", "enum")
+
 # this would require
 
 Coins := Enum(
