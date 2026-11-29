@@ -1,0 +1,70 @@
+---
+title: "Benchmarks: enum.R"
+format: html
+execute:
+  echo: true
+  warning: false
+---
+
+```{r}
+#| label: setup
+library(enum)
+library(bench)
+```
+
+## `enum()`
+
+Creation cost as the number of values grows.
+
+```{r}
+#| label: bench-enum-create
+sizes <- c(10L, 100L, 1000L)
+vals <- lapply(sizes, function(n) sprintf("value_%d", seq_len(n)))
+names(vals) <- sizes
+
+create <- bench::mark(
+  enum_10 = enum(vals[["10"]]),
+  enum_100 = enum(vals[["100"]]),
+  enum_1000 = enum(vals[["1000"]]),
+  check = FALSE,
+  min_iterations = 50
+)
+create[, c("expression", "min", "median", "itr/sec", "mem_alloc")]
+```
+
+## `match_enum()`
+
+Validation inside a function, compared with a plain `match.arg()` baseline.
+
+```{r}
+#| label: bench-match-enum
+Fruits <- enum(c("apple", "banana", "cherry"))
+
+f_enum <- function(x = Fruits) match_enum(x)
+f_base <- function(x = c("apple", "banana", "cherry")) match.arg(x)
+
+bench::mark(
+  match_enum_valid = f_enum("banana"),
+  match_arg_valid = f_base("banana"),
+  check = FALSE,
+  min_iterations = 200
+)[, c("expression", "min", "median", "itr/sec", "mem_alloc")]
+```
+
+## `enum` lookup
+
+Retrieving values by name with `@`, `$`, and the call interface.
+
+```{r}
+#| label: bench-enum-lookup
+Colors <- enum(c(Red = "#FF0000", Green = "#00FF00", Blue = "#0000FF"))
+
+bench::mark(
+  at = Colors@Red,
+  # dollar = Colors$Red,
+  call_name = Colors("Red"),
+  call_vector = Colors(c("Red", "Blue")),
+  check = FALSE,
+  min_iterations = 500
+)[, c("expression", "min", "median", "itr/sec", "mem_alloc")]
+```

@@ -1,0 +1,44 @@
+---
+title: "Benchmarks: methods.R"
+format: html
+execute:
+  echo: true
+  warning: false
+---
+
+```{r}
+#| label: setup
+library(enum)
+library(bench)
+```
+
+## `format.enum()` and `print.enum()`
+
+Display cost for small and large enums. `print()` truncates to 20 (or 10 for more than 20 values) entries by default.
+
+```{r}
+#| label: bench-display
+small <- enum(letters[1:5])
+large <- enum(sprintf("value_%d", 1:5000))
+
+bench::mark(
+  format_small = format(small),
+  format_large = format(large),
+  print_small = capture.output(print(small)),
+  print_large = capture.output(print(large)),
+  check = FALSE,
+  min_iterations = 20
+)[, c("expression", "min", "median", "itr/sec", "mem_alloc")]
+```
+
+## `levels.enum()`
+
+```{r}
+#| label: bench-levels
+bench::mark(
+  levels_small = levels(small),
+  levels_large = levels(large),
+  check = FALSE,
+  min_iterations = 500
+)[, c("expression", "min", "median", "itr/sec", "mem_alloc")]
+```
