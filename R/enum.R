@@ -99,7 +99,6 @@ enum <- function(values, ...) {
   }
 
   local({
-    # browser()
     .enums <- list2env(as.list(values))
     .. <- list2env(
       list(
