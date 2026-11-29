@@ -55,6 +55,19 @@ test_that("matching works as expected", {
   )
 })
 
+test_that("match_enum()", {
+  foo <- function(x = enum(1:3)) match_enum(x)
+  expect_identical(foo(), 1:3)
+  expect_identical(foo(1), 1L)
+})
+
+test_that("match_enum() errors", {
+  foo <- function(x = enum(1:3)) match_enum(x)
+  expect_error(foo(0), class = "enum::error")
+  bar <- function(x = 1:3) match_enum(x)
+  expect_error(bar(0), class = "enum::enum_class")
+})
+
 test_that("enum() errors", {
   expect_error(
     enum(list(1), 2),
